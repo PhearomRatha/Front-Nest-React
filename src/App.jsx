@@ -1,68 +1,86 @@
 import axios from "axios";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 
-function App() {
-  const [data, setData] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [erorr, setError] = useState(null);
-  useEffect(() => {
-    const FetchData = async () => {
-      try {
-        const res = await axios.get("http://localhost:3000/post");
-        setData(res.data);
-      console.log(res);
-      
-        
-      } catch (err) {
-        setError(err.message);
-        console.log(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-    FetchData();
-  }, []);
-  if (erorr)
-    return <p className="text-red-800 text-center text-5xl">erorr {erorr} </p>;
+export default function App() {
+  const [form, setForm] = useState({
+    name: "",
+    qty: "",
+    price: "",
+    userId: "",
+    file: "",
+  });
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const formData = new FormData();
+    formData.append("name", form.name);
+    formData.append("qty", form.qty);
+    formData.append("userId", "b2793f5b-d40c-40c7-92c3-9d3de9536aec");
+    formData.append("price", form.price);
+    formData.append("file", form.file);
+   
+    console.log(formData.get("name"));
+    console.log(formData.get("qty"));
+    console.log(formData.get("userId"));
+    console.log(formData.get("name"));
+    console.log(formData.get("file"));
+    try {
+      await axios
+        .post("http://localhost:3000/product", formData, {
+          headers: { "Content-Type": "multipart/form-data" },
+        })
+        .then(() => alert("success"));
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   return (
-    <div className="w-full grid grid-cols-4 gap-4">
-      {loading ? (
-        Array.from({ length: 8 }).map((_, index) => (
-          <div
-            className="col-span-1 h-[350px] bg-red-700 rounded-[10px] "
-            key={index}
-          >
-            <img
-              className="w-full h-3/4 rounded-t-[10px ] bg-gray-400"
-            />
-            <div className="bg-gray-500 h-1/4 text-white rounded-b-[10px] px-5 py-2">
-              <p className="bg-gray-400"> </p>
-               <p className="bg-red-400"> </p>
-            </div>
-          </div>
-        ))
-      ) : (
-        data.map((value) => (
-        <div
-          key={value.id}
-          className="col-span-1 h-[350px] bg-gray-400 rounded-[10px] "
-        >
-          <img
-            src={value.image[0]?.img_url}
-            className="w-full h-3/4 rounded-t-[10px]"
-            alt={value.title}
-          />
-          <div className="bg-gray-500 h-1/4 text-white rounded-b-[10px] px-5 py-2">
-    
-            <p>{value.title}</p>
-             <p>{value.content}</p>
-           
-          </div>
-        </div>
-      ))
-      )}
+    <div>
+      <form onSubmit={handleSubmit}>
+        <input
+          value={form.name}
+          onChange={(e) =>
+            setForm((prev) => ({
+              ...prev,
+              name: e.target.value,
+            }))
+          }
+          placeholder="name"
+        />
+        <input
+          value={form.qty}
+          onChange={(e) =>
+            setForm((prev) => ({
+              ...prev,
+              qty: e.target.value,
+            }))
+          }
+          placeholder="qty"
+        />
+        <input
+          value={form.price}
+          onChange={(e) =>
+            setForm((prev) => ({
+              ...prev,
+              price: e.target.value,
+            }))
+          }
+          placeholder="price"
+        />
+        <input
+        type="file"
+          value={form.file}
+          onChange={(e) =>
+            setForm((prev) => ({
+              ...prev,
+              file: e.target.value,
+            }))
+          }
+          
+        />
+
+        <button type="submit">Submit</button>
+      </form>
     </div>
   );
 }
-
-export default App;
